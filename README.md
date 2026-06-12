@@ -218,6 +218,11 @@ python hot_topics_pipeline.py --platforms weibo,xiaohongshu
 - **AI**：OpenAI 兼容 API（支持多服务商切换）
 - **架构**：前后端分离，RESTful API
 
+## 🤝 贡献者
+
+- **Mitukasa** - 项目发起与开发
+- **Claude** (Anthropic) - AI 辅助开发，参与架构设计、代码编写与调试
+
 ## 📄 License
 
 GPL 3.0
