@@ -1,0 +1,41 @@
+{
+  "schedule": {
+    "interval_minutes": 60,
+    "active_hours": {
+      "start": "08:00",
+      "end": "23:00"
+    },
+    "scrape_before_generate": true
+  },
+  "topic_selection": {
+    "total_topics": 10,
+    "dedup_threshold": 0.6,
+    "exclude_keywords": [
+      "广告",
+      "推广",
+      "招商",
+      "赞助"
+    ],
+    "prefer_platforms": [
+      "weibo",
+      "baidu",
+      "douyin"
+    ]
+  },
+  "generation": {
+    "platforms": [
+      "xiaohongshu"
+    ],
+    "style": "analysis"
+  },
+  "output": {
+    "base_dir": "生成内容",
+    "auto_clipboard_last": true
+  },
+  "publishing": {
+    "weibo": {
+      "enabled": false,
+      "max_posts_per_run": 1
+    }
+  }
+}

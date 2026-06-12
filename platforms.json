@@ -1,0 +1,10 @@
+{
+  "builtin": [
+    {"key": "weibo", "name": "微博热搜", "enabled": true},
+    {"key": "baidu", "name": "百度热搜", "enabled": true},
+    {"key": "douyin", "name": "抖音热点", "enabled": true},
+    {"key": "bilibili", "name": "Bilibili热门", "enabled": true},
+    {"key": "xiaohongshu", "name": "小红书热点", "enabled": true}
+  ],
+  "custom": []
+}

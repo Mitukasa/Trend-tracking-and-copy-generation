@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>热点工具 - 可视化控制台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+        }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        .container-main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .card-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .nav-tabs {
+            border-bottom: none;
+        }
+        .nav-tabs .nav-link {
+            border: none;
+            color: #666;
+            font-weight: 500;
+            padding: 12px 24px;
+            border-radius: 10px 10px 0 0;
+        }
+        .nav-tabs .nav-link.active {
+            background: white;
+            color: var(--primary);
+            font-weight: 600;
+        }
+        .nav-tabs .nav-link:hover:not(.active) {
+            background: rgba(102, 126, 234, 0.1);
+        }
+        .form-label {
+            font-weight: 500;
+            color: #555;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            padding: 10px 30px;
+            font-weight: 500;
+        }
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        .progress-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .progress {
+            height: 25px;
+            border-radius: 10px;
+            background: #e9ecef;
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            font-weight: 500;
+            transition: width 0.5s ease;
+        }
+        .log-box {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border-radius: 10px;
+            padding: 15px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        .log-entry {
+            margin-bottom: 5px;
+        }
+        .log-time {
+            color: #858585;
+        }
+        .platform-card {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+        .platform-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+        }
+        .platform-card.enabled {
+            border-color: var(--primary);
+            background: rgba(102, 126, 234, 0.05);
+        }
+        .style-card {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .style-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+        }
+        .style-card.selected {
+            border-color: var(--primary);
+            background: rgba(102, 126, 234, 0.1);
+        }
+        .style-card i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        .alert-custom {
+            border-radius: 10px;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-main">
+        <div class="header">
+            <h1><i class="bi bi-fire"></i> 热点工具控制台</h1>
+            <p class="lead">热点抓取 · AI文案生成</p>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-0">
+                <ul class="nav nav-tabs nav-fill" id="mainTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="generate-tab" data-bs-toggle="tab" data-bs-target="#generate" type="button">
+                            <i class="bi bi-magic"></i> 文案生成
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="ai-tab" data-bs-toggle="tab" data-bs-target="#ai" type="button">
+                            <i class="bi bi-cpu"></i> AI 配置
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="platform-tab" data-bs-toggle="tab" data-bs-target="#platform" type="button">
+                            <i class="bi bi-grid"></i> 抓取平台
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content p-4" id="mainTabContent">
+                    <!-- 文案生成（首页） -->
+                    <div class="tab-pane fade show active" id="generate" role="tabpanel">
+                        <h5 class="mb-4"><i class="bi bi-magic"></i> 文案生成配置</h5>
+
+                        <div class="mb-4">
+                            <label class="form-label">选择生成平台</label>
+                            <div class="row" id="generatePlatforms"></div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">文案风格</label>
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="style-card selected" data-style="entertainment">
+                                        <i class="bi bi-emoji-laughing"></i>
+                                        <h6>娱乐八卦</h6>
+                                        <small class="text-muted">轻松有趣、有梗</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="style-card" data-style="news">
+                                        <i class="bi bi-newspaper"></i>
+                                        <h6>新闻资讯</h6>
+                                        <small class="text-muted">客观报道、专业</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="style-card" data-style="analysis">
+                                        <i class="bi bi-graph-up"></i>
+                                        <h6>深度分析</h6>
+                                        <small class="text-muted">理性分析、有见地</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="style-card" data-style="custom">
+                                        <i class="bi bi-pencil-square"></i>
+                                        <h6>自定义</h6>
+                                        <small class="text-muted">编辑 prompt 模板</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 自定义风格输入框 -->
+                        <div class="mb-4" id="customStyleBox" style="display: none;">
+                            <label class="form-label">自定义风格描述</label>
+                            <textarea class="form-control" id="customStyleInput" rows="4"
+                                      placeholder="请描述你想要的文案风格，例如：&#10;- 语气轻松幽默，像朋友聊天&#10;- 多用网络流行语和梗&#10;- 适合年轻受众&#10;- 每段控制在3句话以内"></textarea>
+                            <small class="text-muted">描述你希望的文案风格、语气、目标受众等，AI 会按照这个风格生成</small>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <button class="btn btn-primary btn-lg w-100" onclick="startGeneration()">
+                                    <i class="bi bi-play-fill"></i> 开始生成
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <button class="btn btn-outline-secondary btn-lg w-100" onclick="stopGeneration()">
+                                    <i class="bi bi-stop-fill"></i> 停止
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 进度显示 -->
+                        <div class="progress-container" id="progressContainer" style="display: none;">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span id="progressStep">准备中...</span>
+                                <span id="progressPercent">0%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar" id="progressBar" role="progressbar" style="width: 0%"></div>
+                            </div>
+                            <p class="mt-2 mb-0 text-muted" id="progressMessage"></p>
+
+                            <div class="log-box" id="logBox" style="display: none;"></div>
+                        </div>
+                    </div>
+
+                    <!-- AI 配置 -->
+                    <div class="tab-pane fade" id="ai" role="tabpanel">
+                        <h5 class="mb-4"><i class="bi bi-key"></i> AI 模型配置</h5>
+                        <form id="aiConfigForm">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">API Key</label>
+                                    <input type="password" class="form-control" id="apiKey" placeholder="sk-xxx">
+                                    <small class="text-muted">你的 AI 服务商 API 密钥</small>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">API Base URL</label>
+                                    <input type="text" class="form-control" id="baseUrl" placeholder="https://api.siliconflow.cn/v1">
+                                    <small class="text-muted">API 接口地址</small>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">模型名称</label>
+                                    <input type="text" class="form-control" id="model" placeholder="Qwen/Qwen2.5-7B-Instruct">
+                                    <small class="text-muted">如 DeepSeek-V3, GPT-4 等</small>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">Max Tokens</label>
+                                    <input type="number" class="form-control" id="maxTokens" value="2000">
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">Temperature</label>
+                                    <input type="number" class="form-control" id="temperature" value="0.9" step="0.1" min="0" max="2">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> 保存配置
+                            </button>
+                        </form>
+
+                        <hr class="my-4">
+
+                        <h6><i class="bi bi-info-circle"></i> 常用服务商配置</h6>
+                        <div class="row mt-3">
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-body p-3">
+                                        <h6 class="card-title">SiliconFlow</h6>
+                                        <small>URL: https://api.siliconflow.cn/v1</small><br>
+                                        <small>模型: Qwen/Qwen2.5-72B-Instruct</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-body p-3">
+                                        <h6 class="card-title">DeepSeek</h6>
+                                        <small>URL: https://api.deepseek.com/v1</small><br>
+                                        <small>模型: deepseek-chat</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-body p-3">
+                                        <h6 class="card-title">Moonshot (Kimi)</h6>
+                                        <small>URL: https://api.moonshot.cn/v1</small><br>
+                                        <small>模型: moonshot-v1-8k</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 抓取平台 -->
+                    <div class="tab-pane fade" id="platform" role="tabpanel">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h5 class="mb-0"><i class="bi bi-grid-3x3-gap"></i> 抓取平台管理</h5>
+                            <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addPlatformModal">
+                                <i class="bi bi-plus-circle"></i> 添加自定义平台
+                            </button>
+                        </div>
+
+                        <div id="platformList"></div>
+
+                        <div class="alert alert-info alert-custom mt-3">
+                            <i class="bi bi-lightbulb"></i> <strong>提示：</strong>勾选要抓取的平台，取消勾选则跳过。自定义平台需要编辑 platforms.json 文件配置抓取规则。
+                        </div>
+
+                        <button class="btn btn-primary mt-3" onclick="savePlatforms()">
+                            <i class="bi bi-save"></i> 保存平台配置
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加平台弹窗 -->
+    <div class="modal fade" id="addPlatformModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">添加自定义平台</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">平台名称</label>
+                        <input type="text" class="form-control" id="customPlatformName" placeholder="如：知乎热榜">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">平台标识（英文）</label>
+                        <input type="text" class="form-control" id="customPlatformKey" placeholder="如：zhihu">
+                    </div>
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i> 添加后需要编辑 <code>platforms.json</code> 文件配置抓取规则
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="addCustomPlatform()">添加</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let config = {};
+        let progressInterval = null;
+
+        // 加载配置
+        async function loadConfig() {
+            const resp = await fetch('/api/config');
+            config = await resp.json();
+
+            // 填充 AI 配置
+            document.getElementById('apiKey').value = config.env.AI_API_KEY || '';
+            document.getElementById('baseUrl').value = config.env.AI_BASE_URL || '';
+            document.getElementById('model').value = config.env.AI_MODEL || '';
+            document.getElementById('maxTokens').value = config.env.AI_MAX_TOKENS || '2000';
+            document.getElementById('temperature').value = config.env.AI_TEMPERATURE || '0.9';
+
+            // 渲染平台列表
+            renderPlatforms();
+            renderGeneratePlatforms();
+        }
+
+        // 渲染平台列表
+        function renderPlatforms() {
+            const container = document.getElementById('platformList');
+            const allPlatforms = [...config.platforms.builtin, ...config.platforms.custom];
+
+            container.innerHTML = allPlatforms.map(p => `
+                <div class="platform-card ${p.enabled ? 'enabled' : ''}" data-key="${p.key}">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="platform_${p.key}"
+                               ${p.enabled ? 'checked' : ''} onchange="togglePlatform('${p.key}')">
+                        <label class="form-check-label" for="platform_${p.key}">
+                            <strong>${p.name}</strong>
+                            <span class="badge bg-secondary ms-2">${p.key}</span>
+                            ${p.custom ? '<span class="badge bg-info ms-2">自定义</span>' : ''}
+                        </label>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 渲染生成平台选项
+        function renderGeneratePlatforms() {
+            const container = document.getElementById('generatePlatforms');
+            const allPlatforms = [...config.platforms.builtin, ...config.platforms.custom];
+            const selectedPlatforms = config.config.generation?.platforms || ['weibo', 'xiaohongshu', 'wechat', 'general'];
+
+            container.innerHTML = allPlatforms.map(p => `
+                <div class="col-md-3 mb-2">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="gen_${p.key}"
+                               value="${p.key}" ${selectedPlatforms.includes(p.key) ? 'checked' : ''}>
+                        <label class="form-check-label" for="gen_${p.key}">${p.name}</label>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 切换平台启用状态
+        function togglePlatform(key) {
+            const platforms = [...config.platforms.builtin, ...config.platforms.custom];
+            const platform = platforms.find(p => p.key === key);
+            if (platform) {
+                platform.enabled = !platform.enabled;
+                const card = document.querySelector(`[data-key="${key}"]`);
+                card.classList.toggle('enabled', platform.enabled);
+            }
+        }
+
+        // 保存平台配置
+        async function savePlatforms() {
+            const resp = await fetch('/api/config/platforms', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(config.platforms)
+            });
+            const result = await resp.json();
+            alert(result.message);
+        }
+
+        // 添加自定义平台
+        function addCustomPlatform() {
+            const name = document.getElementById('customPlatformName').value;
+            const key = document.getElementById('customPlatformKey').value;
+
+            if (!name || !key) {
+                alert('请填写完整信息');
+                return;
+            }
+
+            config.platforms.custom.push({
+                key: key,
+                name: name,
+                enabled: true,
+                custom: true
+            });
+
+            renderPlatforms();
+            renderGeneratePlatforms();
+
+            // 关闭弹窗
+            bootstrap.Modal.getInstance(document.getElementById('addPlatformModal')).hide();
+            document.getElementById('customPlatformName').value = '';
+            document.getElementById('customPlatformKey').value = '';
+
+            alert('已添加！请编辑 platforms.json 配置抓取规则');
+        }
+
+        // 风格选择
+        document.querySelectorAll('.style-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.style-card').forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                // 显示/隐藏自定义输入框
+                const customBox = document.getElementById('customStyleBox');
+                if (this.dataset.style === 'custom') {
+                    customBox.style.display = 'block';
+                } else {
+                    customBox.style.display = 'none';
+                }
+            });
+        });
+
+        // 保存 AI 配置
+        document.getElementById('aiConfigForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                api_key: document.getElementById('apiKey').value,
+                base_url: document.getElementById('baseUrl').value,
+                model: document.getElementById('model').value,
+                max_tokens: parseInt(document.getElementById('maxTokens').value),
+                temperature: parseFloat(document.getElementById('temperature').value)
+            };
+
+            const resp = await fetch('/api/config/ai', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            const result = await resp.json();
+            alert(result.message);
+        });
+
+        // 开始生成
+        async function startGeneration() {
+            // 保存生成配置
+            const platforms = Array.from(document.querySelectorAll('#generatePlatforms input:checked'))
+                .map(i => i.value);
+            const style = document.querySelector('.style-card.selected').dataset.style;
+
+            await fetch('/api/config/generation', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({platforms, style})
+            });
+
+            // 启动任务
+            const resp = await fetch('/api/run', {method: 'POST'});
+            const result = await resp.json();
+
+            if (result.success) {
+                document.getElementById('progressContainer').style.display = 'block';
+                startProgressPolling();
+            } else {
+                alert(result.message);
+            }
+        }
+
+        // 停止生成
+        function stopGeneration() {
+            if (progressInterval) {
+                clearInterval(progressInterval);
+                progressInterval = null;
+            }
+            document.getElementById('progressContainer').style.display = 'none';
+        }
+
+        // 轮询进度
+        function startProgressPolling() {
+            progressInterval = setInterval(async () => {
+                const resp = await fetch('/api/progress');
+                const data = await resp.json();
+
+                document.getElementById('progressStep').textContent = data.current_step;
+                document.getElementById('progressPercent').textContent = data.progress + '%';
+                document.getElementById('progressBar').style.width = data.progress + '%';
+                document.getElementById('progressMessage').textContent = data.message;
+
+                if (data.logs && data.logs.length > 0) {
+                    document.getElementById('logBox').style.display = 'block';
+                    document.getElementById('logBox').innerHTML = data.logs.map(log =>
+                        `<div class="log-entry"><span class="log-time">[${log.time}]</span> ${log.text}</div>`
+                    ).join('');
+                }
+
+                if (data.status === 'completed' || data.status === 'error') {
+                    clearInterval(progressInterval);
+                    progressInterval = null;
+                }
+            }, 1000);
+        }
+
+        // 初始化
+        loadConfig();
+    </script>
+</body>
+</html>
